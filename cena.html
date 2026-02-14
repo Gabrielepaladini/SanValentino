@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>La nostra serata 💖</title>
+  <style>
+    :root { --pink: #ff4d88; }
+
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(circle at top, #1a1a1a, #000);
+      color:#fff;
+      font-family: Arial, sans-serif;
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+      text-align:center;
+      backdrop-filter: blur(6px);
+    }
+
+    h1{
+      margin: 0 0 10px;
+      color: var(--pink);
+      font-size: clamp(26px, 4vw, 38px);
+      letter-spacing: 0.3px;
+    }
+
+    p{
+      margin: 10px 0 0;
+      font-size: clamp(16px, 2.5vw, 20px);
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
+    .small{
+      opacity: 0.8;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+
+    .hud{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 12px;
+      margin: 18px auto 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      max-width: 520px;
+    }
+
+    .pill{
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .btnRow{
+      margin-top: 16px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+
+    button{
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+    button:hover{ transform: scale(1.03); }
+    button:active{ transform: scale(0.98); }
+    .primary{ background: var(--pink); color:#fff; }
+    .ghost{ background: rgba(255,255,255,0.08); color:#fff; border: 1px solid rgba(255,255,255,0.14); }
+
+    /* area gioco */
+    .playground{
+      margin: 18px auto 0;
+      height: 280px;
+      max-width: 620px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,77,136,0.10), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .heart{
+      position:absolute;
+      font-size: 34px;
+      user-select:none;
+      cursor:pointer;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45));
+      transition: transform .08s ease;
+    }
+    .heart:active{ transform: translate(-50%, -50%) scale(0.92); }
+
+    .hidden{ display:none; }
+
+    /* messaggio finale */
+    .final{
+      margin-top: 14px;
+      padding: 16px 14px;
+      border-radius: 18px;
+      background: rgba(255, 77, 136, 0.12);
+      border: 1px solid rgba(255, 77, 136, 0.35);
+      animation: pop .5s ease;
+    }
+    .final h2{
+      margin: 0 0 6px;
+      color: #ffd1e1;
+      font-size: clamp(20px, 3vw, 28px);
+    }
+    @keyframes pop {
+      from { opacity:0; transform: scale(0.95); }
+      to   { opacity:1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <h1>🕯️ Prima… sblocca la sorpresa 💖</h1>
+    <p>Clicca <b>5 cuori</b> che scappano nella scatola qui sotto.<br>
+      Quando li hai presi tutti, si svela il messaggio finale 😏</p>
+
+    <div class="hud">
+      <div class="pill">Cuori presi: <b id="score">0</b> / <b id="target">5</b></div>
+      <div class="pill">Tempo: <b id="time">30</b>s</div>
+      <div class="pill" id="status">Pronta? 💘</div>
+    </div>
+
+    <div class="btnRow">
+      <button class="primary" id="startBtn">Inizia il gioco</button>
+      <button class="ghost" id="resetBtn">Ricomincia</button>
+    </div>
+
+    <div class="playground" id="playground" aria-label="Area di gioco"></div>
+
+    <div class="final hidden" id="finalBox">
+      <h2>✨ Una serata speciale ✨</h2>
+      <p>
+        Ti va di venire con me a una <b>cena a lume di candela</b>? 🕯️🍷<br><br>
+        Prometto: atmosfera romantica 💞, buon cibo 🍝… e tanti baci 😘<br><br>
+        <b>Dimmi solo quando</b> 💖
+      </p>
+    </div>
+  </div>
+
+<script>
+  const playground = document.getElementById("playground");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const scoreEl = document.getElementById("score");
+  const targetEl = document.getElementById("target");
+  const timeEl = document.getElementById("time");
+  const statusEl = document.getElementById("status");
+  const finalBox = document.getElementById("finalBox");
+
+  const TARGET = 5;       // cuori da prendere
+  const GAME_TIME = 45;   // secondi
+
+  let score = 0;
+  let timeLeft = GAME_TIME;
+  let running = false;
+  let timerId = null;
+  let heartId = 0;
+
+  targetEl.textContent = TARGET;
+
+  function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+  function randomPosWithin(el, w, h){
+    const maxX = el.clientWidth - w;
+    const maxY = el.clientHeight - h;
+    return {
+      x: Math.random() * clamp(maxX, 0, 99999) + (w/2),
+      y: Math.random() * clamp(maxY, 0, 99999) + (h/2)
+    };
+  }
+
+  function spawnHeart(){
+    if (!running) return;
+
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "💖";
+    heart.dataset.id = String(++heartId);
+
+    playground.appendChild(heart);
+
+    // piazza
+    const {x, y} = randomPosWithin(playground, 34, 34);
+    heart.style.left = x + "px";
+    heart.style.top  = y + "px";
+
+    // movimento: ogni tot ms cambia posizione
+    const moveInterval = setInterval(() => {
+      if (!running || !heart.isConnected) return;
+      const p = randomPosWithin(playground, 34, 34);
+      heart.style.left = p.x + "px";
+      heart.style.top  = p.y + "px";
+    }, 900);
+
+    // se il mouse si avvicina, scappa subito
+    const onMove = (e) => {
+      if (!running || !heart.isConnected) return;
+      const rect = heart.getBoundingClientRect();
+      const hx = rect.left + rect.width/2;
+      const hy = rect.top  + rect.height/2;
+      const d = Math.hypot(e.clientX - hx, e.clientY - hy);
+      if (d < 10){
+        const p = randomPosWithin(playground, 34, 34);
+        heart.style.left = p.x + "px";
+        heart.style.top  = p.y + "px";
+      }
+    };
+
+    // clic = preso!
+    const onClick = () => {
+      if (!running) return;
+      score++;
+      scoreEl.textContent = score;
+      statusEl.textContent = "Preso! 😄";
+
+      clearInterval(moveInterval);
+      playground.removeEventListener("mousemove", onMove);
+      heart.remove();
+
+      if (score >= TARGET){
+        win();
+      } else {
+        setTimeout(() => {
+          statusEl.textContent = "Continua! 💘";
+          spawnHeart();
+        }, 250);
+      }
+    };
+
+    playground.addEventListener("mousemove", onMove);
+    heart.addEventListener("click", onClick, { once: true });
+  }
+
+  function start(){
+    if (running) return;
+    running = true;
+    finalBox.classList.add("hidden");
+    statusEl.textContent = "Vai! 🔥";
+
+    // reset visual
+    playground.innerHTML = "";
+    score = 0;
+    scoreEl.textContent = score;
+
+    timeLeft = GAME_TIME;
+    timeEl.textContent = timeLeft;
+
+    // timer
+    timerId = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0){
+        lose();
+      }
+    }, 1000);
+
+    spawnHeart();
+  }
+
+  function reset(){
+    stopTimer();
+    running = false;
+    score = 0;
+    timeLeft = GAME_TIME;
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    statusEl.textContent = "Pronta? 💘";
+    playground.innerHTML = "";
+    finalBox.classList.add("hidden");
+  }
+
+  function stopTimer(){
+    if (timerId){
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function win(){
+    stopTimer();
+    running = false;
+    playground.innerHTML = "";
+    statusEl.textContent = "Sbloccato! ✨";
+    finalBox.classList.remove("hidden");
+
+    // piccola “pioggia” di cuori (leggera)
+    for (let i = 0; i < 18; i++){
+      const drop = document.createElement("div");
+      drop.className = "heart";
+      drop.textContent = "💖";
+      drop.style.left = (Math.random() * window.innerWidth) + "px";
+      drop.style.top  = (-20 - Math.random()*80) + "px";
+      drop.style.position = "fixed";
+      drop.style.pointerEvents = "none";
+      document.body.appendChild(drop);
+
+      const duration = 1200 + Math.random()*1200;
+      const startY = -40;
+      const endY = window.innerHeight + 40;
+      const x = parseFloat(drop.style.left);
+
+      const startT = performance.now();
+      const anim = (t) => {
+        const p = Math.min(1, (t - startT)/duration);
+        const y = startY + (endY - startY)*p;
+        drop.style.transform = `translate(${x}px, ${y}px)`;
+        drop.style.opacity = String(1 - p);
+        if (p < 1) requestAnimationFrame(anim);
+        else drop.remove();
+      };
+      requestAnimationFrame(anim);
+    }
+  }
+
+  function lose(){
+    stopTimer();
+    running = false;
+    playground.innerHTML = "";
+    statusEl.textContent = "Ops! Riprova 😅";
+  }
+
+  startBtn.addEventListener("click", start);
+  resetBtn.addEventListener("click", reset);
+</script>
+
+</body>
+</html>

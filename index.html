@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>San Valentino 💖</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      text-align: center;
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+
+    h1 {
+      color: #e91e63;
+      margin-bottom: 30px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 120px;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      position: absolute;
+      transition: 0.2s;
+    }
+
+    #yesBtn {
+      background-color: #4CAF50;
+      color: white;
+      left: 40px;
+      top: 30px;
+    }
+
+    #noBtn {
+      background-color: #f44336;
+      color: white;
+      left: 200px;
+      top: 30px;
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.1);
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 20px;
+      color: #e91e63;
+      font-weight: bold;
+      min-height: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Valeria vuoi essere la mia Valentina? 💖</h1>
+
+  <div class="buttons" id="buttonArea">
+    <button id="yesBtn">Sì 😍</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const message = document.getElementById("message");
+  const area = document.getElementById("buttonArea");
+
+  area.addEventListener("mousemove", (e) => {
+    const rect = noBtn.getBoundingClientRect();
+    const distance = Math.hypot(
+      e.clientX - (rect.left + rect.width / 2),
+      e.clientY - (rect.top + rect.height / 2)
+    );
+
+    if (distance < 80) {
+      moveButton();
+    }
+  });
+
+  function moveButton() {
+    const areaRect = area.getBoundingClientRect();
+
+    const maxX = area.clientWidth - noBtn.offsetWidth;
+    const maxY = area.clientHeight - noBtn.offsetHeight;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.left = `${randomX}px`;
+    noBtn.style.top = `${randomY}px`;
+  }
+
+  yesBtn.addEventListener("click", () => {
+    message.innerHTML = "Lo sapevo!! 💘🥰";
+    window.location.href = "cena.html";
+  });
+
+  noBtn.addEventListener("click", () => {
+    message.innerHTML = "EH EH… quasi impossibile 😏";
+  });
+</script>
+
+</body>
+</html>
